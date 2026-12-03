@@ -107,3 +107,12 @@ describe("missing gauntlet file", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 });
+
+describe("help text", () => {
+  it("documents exit codes 0, 1 and 2", () => {
+    expect(USAGE).toContain("0");
+    expect(USAGE).toContain("1");
+    expect(USAGE).toContain("2");
+    expect(USAGE).toMatch(/bad arguments/);
+  });
+});

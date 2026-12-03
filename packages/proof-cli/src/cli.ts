@@ -42,7 +42,7 @@ Options:
   --html=<file>       write a self-contained HTML report to <file>
   -h, --help          show help
 
-Exit code: 0 if all nodes pass (or none fail), 1 otherwise.`;
+Exit codes: 0 if all nodes pass, 1 if any node fails or the gauntlet cannot be loaded, 2 on bad arguments.`;
 
 export async function main(argv: string[]): Promise<number> {
   const args = argv[0] === "run" ? argv.slice(1) : argv;
