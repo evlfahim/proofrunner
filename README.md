@@ -1,6 +1,27 @@
 # ProofRunner
 
-A browser-based test runner where each passing proof artifact (assertion, screenshot, trace) unlocks the next path in a gauntlet. Proof is the mechanic, not a passive report.
+A browser-based test runner where each passing proof artifact (assertion, screenshot, trace) unlocks the next path in a gauntlet — proof itself is the mechanic, not a passive report.
+
+## Why ProofRunner?
+
+Most runners give you a flat pass/fail list. ProofRunner turns the run into a gauntlet: tests are nodes in a graph, and a node only runs once its prerequisite proofs pass. Every passing test emits a signed artifact (assertion log, DOM snapshot, console trace, screenshot, trace) that is stored in-browser and exportable as JSON.
+
+| Alternative | What it does | What ProofRunner adds |
+| --- | --- | --- |
+| [uvu](https://github.com/lukeed/uvu) | Tiny, zero-dependency test runner | Proof-artifact gating instead of a flat pass/fail list |
+| [testplane / hermione](https://github.com/testplane/hermione) | Browser test runners | Lighter, zero-config, no external test-cloud dependency |
+| [wasm-server-runner](https://github.com/) | Serves and runs proofs in-browser | Live reload — proofs re-run automatically on file change |
+| [browserstack-runner](https://github.com/) | Browser testing via paid service | Runs fully locally, no paid service required |
+| [browser-perf-runner](https://github.com/) | Performance/proof results as a CI badge | Results become unlockable paths in a gauntlet, not just a badge |
+
+## Features
+
+- **Proof gauntlet** — tests are nodes in a graph; a node unlocks only when its prerequisite proofs pass.
+- **Proof artifacts** — every passing test emits a signed artifact (assertion log, DOM snapshot, console trace, screenshot, trace) stored in-browser and exportable as JSON.
+- **Live-reload dev server** — edit code, proofs re-run automatically in the browser.
+- **CLI + library API** — run headless from the terminal and import as a module.
+- **Zero-config default** — zero-dependency runner with sensible defaults, optional config file.
+- **Pluggable reporters** — console, JSON, and HTML proof-map views.
 
 ## Install
 
@@ -43,7 +64,7 @@ Options:
 - `--json` — shorthand for `--reporter=json`
 - `--html=<file>` — write a self-contained HTML report to `<file>`
 
-Exit codes: `0` if all nodes pass, `1` otherwise, `2` on bad arguments.
+Exit codes: `0` if all nodes pass, `1` if any node fails or the gauntlet cannot be loaded, `2` on bad arguments.
 
 A gauntlet file exports `{ graph, tests }` (default or named export):
 
@@ -61,6 +82,14 @@ const tests = {
 };
 
 export default { graph, tests };
+```
+
+## Tests
+
+```bash
+npm test          # vitest
+npm run typecheck # tsc --noEmit
+npm run build     # build all workspaces
 ```
 
 ## How to wrap as a plugin
