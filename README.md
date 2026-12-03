@@ -25,6 +25,8 @@ This starts the dev server on `http://127.0.0.1:5173` (override with `--port=<n>
 
 Edit any file in the root directory and the gauntlet re-runs automatically (debounced); the UI and SSE clients update live.
 
+**Watcher limitation:** `fs.watch` may not fire on some mounted filesystems (e.g. 9p mounts). The dev server therefore also polls the gauntlet file's mtime every 500 ms as a fallback, so live reload works regardless of filesystem support.
+
 ## Run headless (CLI)
 
 ```bash

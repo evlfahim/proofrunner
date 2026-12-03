@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { watch, type FSWatcher } from "node:fs";
+import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { runGauntlet } from "./gauntlet.ts";
 import { PAGE } from "./ui.ts";
@@ -12,14 +13,18 @@ export interface DevServerOptions {
   port?: number;
   host?: string;
   debounceMs?: number;
+  pollMs?: number;
   onReport?: (report: RunReport) => void;
 }
 
 export function createDevServer(opts: DevServerOptions) {
   const file = opts.file ?? "gauntlet.js";
   const debounceMs = opts.debounceMs ?? 150;
+  const pollMs = opts.pollMs ?? 500;
   const clients = new Set<ServerResponse>();
   let watcher: FSWatcher | null = null;
+  let pollTimer: NodeJS.Timeout | null = null;
+  let lastMtimeMs = 0;
   let timer: NodeJS.Timeout | null = null;
   let running = false;
   let pending = false;
@@ -86,12 +91,31 @@ export function createDevServer(opts: DevServerOptions) {
       server.listen(opts.port ?? 0, opts.host ?? "127.0.0.1", () => {
         const addr = server.address();
         const port = typeof addr === "object" && addr ? addr.port : (opts.port ?? 0);
-        watcher = watch(opts.root, { recursive: true }, (_ev, filename) => {
-          if (!filename) return;
-          if (filename.includes("node_modules") || filename.includes(".git")) return;
-          if (timer) clearTimeout(timer);
-          timer = setTimeout(() => void rebuild(), debounceMs);
-        });
+        try {
+          watcher = watch(opts.root, { recursive: true }, (_ev, filename) => {
+            if (!filename) return;
+            if (filename.includes("node_modules") || filename.includes(".git")) return;
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => void rebuild(), debounceMs);
+          });
+        } catch {
+          watcher = null; // some filesystems (e.g. 9p mounts) don't support recursive watch; polling fallback covers it
+        }
+        // Polling fallback: fs.watch may not fire on 9p/mounted filesystems.
+        const gauntletPath = join(opts.root, file);
+        const check = async () => {
+          try {
+            const st = await stat(gauntletPath);
+            if (lastMtimeMs && st.mtimeMs !== lastMtimeMs) {
+              if (timer) clearTimeout(timer);
+              timer = setTimeout(() => void rebuild(), debounceMs);
+            }
+            lastMtimeMs = st.mtimeMs;
+          } catch { /* file may not exist yet */ }
+        };
+        void check();
+        pollTimer = setInterval(() => void check(), pollMs);
+        pollTimer.unref?.();
         void rebuild();
         resolve();
       });
@@ -102,6 +126,7 @@ export function createDevServer(opts: DevServerOptions) {
   function stop(): Promise<void> {
     return new Promise((resolve) => {
       if (timer) clearTimeout(timer);
+      if (pollTimer) clearInterval(pollTimer);
       watcher?.close();
       for (const c of clients) c.end();
       clients.clear();
