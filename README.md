@@ -2,15 +2,68 @@
 
 A browser-based test runner where each passing proof artifact (assertion, screenshot, trace) unlocks the next path in a gauntlet. Proof is the mechanic, not a passive report.
 
-## Plugin API
-
-The core runner is a framework-free TypeScript package, `proof-core`, with a stable `run()` API. The browser UI and CLI are thin wrappers around it, so ProofRunner can be wrapped as a VS Code extension, browser extension, or npm plugin by importing `proof-core` and rendering its artifact stream.
-
-### Install
+## Install
 
 ```bash
-npm install proof-core
+npm install
 ```
+
+Requires Node.js 22+ (uses `--experimental-strip-types` for the dev server). The workspace packages are `proof-core` (framework-free runner), `proof-dev` (dev server + browser UI + HTML report), and `proof-cli` (`proof-runner` command).
+
+## Run locally (browser UI + live reload)
+
+```bash
+npm run dev -- examples/sample
+```
+
+This starts the dev server on `http://127.0.0.1:5173` (override with `--port=<n>`). It serves:
+
+- `GET /` — proof-map UI (SVG DAG of unlocked/locked paths + artifact viewer)
+- `GET /report` — latest `RunReport` as JSON
+- `GET /report.html` — self-contained static HTML report
+- `GET /events` — Server-Sent Events stream of the latest report
+
+Edit any file in the root directory and the gauntlet re-runs automatically (debounced); the UI and SSE clients update live.
+
+## Run headless (CLI)
+
+```bash
+npm run proof-runner -- run examples/sample
+# or directly:
+node packages/proof-cli/bin/proof-runner.js run examples/sample
+```
+
+Options:
+
+- `--file=<name>` — gauntlet file (default: `gauntlet.js`)
+- `--root=<dir>` — gauntlet directory (default: cwd)
+- `--reporter=console|json` — output format (default: console)
+- `--json` — shorthand for `--reporter=json`
+- `--html=<file>` — write a self-contained HTML report to `<file>`
+
+Exit codes: `0` if all nodes pass, `1` otherwise, `2` on bad arguments.
+
+A gauntlet file exports `{ graph, tests }` (default or named export):
+
+```js
+import { createProofGraph, createProofNode } from "proof-core";
+
+const graph = createProofGraph("sample", [
+  createProofNode("a", "Assertion", [], ["assertion"]),
+  createProofNode("b", "Trace", ["a"], ["trace"]),
+]);
+
+const tests = {
+  a: (ctx) => ctx.recordArtifact("assertion", { ok: true }),
+  b: (ctx) => ctx.recordArtifact("trace", { steps: ["x"] }),
+};
+
+export default { graph, tests };
+```
+
+## How to wrap as a plugin
+
+The core runner is a standalone, framework-free TypeScript package, `proof-core`, with a stable `run()` API. The browser UI and CLI are thin wrappers around it, so ProofRunner can be wrapped as a VS Code extension, browser extension, or npm plugin by importing `proof-core` and rendering its artifact stream.
 
 ### `run()`
 
@@ -24,12 +77,8 @@ const graph = createProofGraph("my-gauntlet", [
 
 const report = await run(graph, {
   tests: {
-    a: (ctx) => {
-      ctx.recordArtifact("assertion", { message: "ok", passed: true });
-    },
-    b: (ctx) => {
-      ctx.recordArtifact("trace", { steps: ["x"] });
-    },
+    a: (ctx) => { ctx.recordArtifact("assertion", { message: "ok", passed: true }); },
+    b: (ctx) => { ctx.recordArtifact("trace", { steps: ["x"] }); },
   },
 });
 ```
@@ -101,11 +150,7 @@ data: {"graphName":"sample","status":"passed", ...}
 
 ```
 
-Each message is a full `RunReport` JSON payload. Clients re-render on every message; the server re-runs the gauntlet (debounced) on file change and pushes a fresh report. Other endpoints:
-
-- `GET /` — the proof-map UI (SVG DAG + artifact viewer)
-- `GET /report` — the latest `RunReport` as JSON
-- `GET /report.html` — a self-contained static HTML report
+Each message is a full `RunReport` JSON payload. Clients re-render on every message; the server re-runs the gauntlet (debounced) on file change and pushes a fresh report.
 
 To build a plugin, consume the stream directly:
 
@@ -122,6 +167,14 @@ Or call `run()` directly and render `report.results[].artifacts` yourself — no
 ### Validation
 
 `validateProofGraph(graph)` returns `{ valid, errors }` and checks: non-empty name, unique node ids, prerequisite references, self-references, and cycles. `run()` returns a report with `status: "invalid"` and the validation errors when the graph is invalid.
+
+## Development
+
+```bash
+npm test          # vitest
+npm run typecheck # tsc --noEmit
+npm run build     # build all workspaces
+```
 
 ## Status
 

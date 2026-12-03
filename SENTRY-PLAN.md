@@ -36,4 +36,4 @@ Core runner is a standalone TypeScript package (proof-core) with a stable run() 
 - [x] 8. Add HTML report export of the full proof gauntlet
 - [x] 9. Write integration test: run a sample gauntlet end-to-end and assert artifact gating
 - [x] 10. Document the plugin API (proof-core run() and artifact stream) in the README
-- [ ] 11. Write README: install, run locally, run headless, and how to wrap as a plugin
+- [x] 11. Write README: install, run locally, run headless, and how to wrap as a plugin
