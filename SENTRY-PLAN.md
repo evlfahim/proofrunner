@@ -26,7 +26,7 @@ TypeScript + Node.js (Vite-style dev server, no paid services); core logic in a 
 Core runner is a standalone TypeScript package (proof-core) with a stable run() API; the browser UI and CLI are thin wrappers, so it can be wrapped as a VS Code/browser extension or npm plugin by importing proof-core and rendering its artifact stream
 
 ## Steps
-- [ ] 1. Scaffold npm project with TypeScript, vitest, and a proof-core package; run tests to confirm green
+- [x] 1. Scaffold npm project with TypeScript, vitest, and a proof-core package; run tests to confirm green
 - [ ] 2. Define the proof graph schema (nodes, prerequisites, artifact types) and validate it with a unit test
 - [ ] 3. Implement the proof runner: execute tests in order, gate nodes on prerequisite artifacts, emit a run report
 - [ ] 4. Add artifact capture: record assertion logs, DOM snapshots, and console traces per passing test
