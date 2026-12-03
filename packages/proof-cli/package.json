@@ -1,0 +1,21 @@
+{
+  "name": "proof-cli",
+  "version": "0.1.0",
+  "description": "CLI entry point for ProofRunner",
+  "type": "module",
+  "main": "./src/cli.ts",
+  "types": "./src/cli.ts",
+  "exports": {
+    ".": "./src/cli.ts"
+  },
+  "bin": {
+    "proof-runner": "./bin/proof-runner.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "proof-core": "*",
+    "proof-dev": "*"
+  }
+}

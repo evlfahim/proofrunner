@@ -1,5 +1,5 @@
-import type { ArtifactType, ProofGraph, ProofNode } from "./schema";
-import { validateProofGraph } from "./schema";
+import type { ArtifactType, ProofGraph, ProofNode } from "./schema.ts";
+import { validateProofGraph } from "./schema.ts";
 
 export interface ArtifactRecord {
   type: ArtifactType;

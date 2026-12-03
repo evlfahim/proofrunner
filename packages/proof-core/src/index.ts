@@ -9,9 +9,9 @@ export {
   type ProofNode,
   type ProofGraph,
   type ValidationResult,
-} from "./schema";
+} from "./schema.ts";
 
-import type { ArtifactType, ProofNode } from "./schema";
+import type { ArtifactType, ProofNode } from "./schema.ts";
 
 export function createProofNode(
   id: string,
@@ -32,7 +32,7 @@ export {
   type AssertionEntry,
   type ConsoleEntry,
   type DomSnapshot,
-} from "./capture";
+} from "./capture.ts";
 
 export {
   run,
@@ -44,4 +44,4 @@ export {
   type RunOptions,
   type TestContext,
   type TestFn,
-} from "./runner";
+} from "./runner.ts";

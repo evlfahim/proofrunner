@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { watch, type FSWatcher } from "node:fs";
 import { join } from "node:path";
-import { runGauntlet } from "./gauntlet.js";
+import { runGauntlet } from "./gauntlet.ts";
 import type { RunReport } from "proof-core";
 
 export interface DevServerOptions {

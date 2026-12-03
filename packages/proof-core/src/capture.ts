@@ -1,4 +1,4 @@
-import type { TestContext } from "./runner";
+import type { TestContext } from "./runner.ts";
 
 export interface AssertionEntry {
   message: string;
