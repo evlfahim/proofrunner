@@ -40,4 +40,4 @@ Core runner is a standalone TypeScript package (proof-core) with a stable run() 
 - [x] 12. Wrap gauntlet-file loading in a friendly error ('gauntlet file not found: <path>') with exit 1
 - [x] 13. Fix CLI help text to match README (0 pass, 1 fail, 2 bad args) and mention exit 2
 - [x] 14. Add polling fallback or document the live-reload watcher limitation for 9p/mounted filesystems
-- [ ] 15. Make dev server accept --file flag consistently with the CLI
+- [x] 15. Make dev server accept --file flag consistently with the CLI

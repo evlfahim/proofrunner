@@ -137,16 +137,53 @@ export function createDevServer(opts: DevServerOptions) {
   return { server, start, stop, rebuild, getLastReport: () => lastReport };
 }
 
-export async function main() {
-  const args = process.argv.slice(2);
-  const root = args[0] ?? process.cwd();
-  const portArg = args.find((a) => a.startsWith("--port="));
-  const port = portArg ? Number(portArg.split("=")[1]) : 5173;
-  const ds = createDevServer({ root, port });
+export const DEV_USAGE = `proof-dev — ProofRunner dev server
+
+Usage:
+  proof-dev [root] [--file=gauntlet.js] [--port=5173] [--host=127.0.0.1]
+
+Options:
+  --file=<name>   gauntlet file (default: gauntlet.js)
+  --root=<dir>    gauntlet directory (default: cwd)
+  --port=<n>      port (default: 5173)
+  --host=<host>   host (default: 127.0.0.1)
+  -h, --help      show help
+
+Exit codes: 0 on success, 2 on bad arguments.`;
+
+export function parseDevArgs(argv: string[]): { root: string; file: string; port: number; host: string; help: boolean } {
+  const opts = { root: process.cwd(), file: "gauntlet.js", port: 5173, host: "127.0.0.1", help: false };
+  const positional: string[] = [];
+  for (const a of argv) {
+    if (a === "--help" || a === "-h") opts.help = true;
+    else if (a.startsWith("--file=")) opts.file = a.split("=")[1];
+    else if (a.startsWith("--root=")) opts.root = a.split("=")[1];
+    else if (a.startsWith("--port=")) {
+      const n = Number(a.split("=")[1]);
+      if (!Number.isInteger(n) || n < 0 || n > 65535) throw new Error(`invalid port "${a.split("=")[1]}"`);
+      opts.port = n;
+    } else if (a.startsWith("--host=")) opts.host = a.split("=")[1];
+    else positional.push(a);
+  }
+  if (positional[0]) opts.root = positional[0];
+  return opts;
+}
+
+export async function main(argv: string[] = process.argv.slice(2)) {
+  let opts;
+  try {
+    opts = parseDevArgs(argv);
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    console.error("Run with --help for usage.");
+    process.exit(2);
+  }
+  if (opts.help) { console.log(DEV_USAGE); return; }
+  const ds = createDevServer({ root: opts.root, file: opts.file, port: opts.port, host: opts.host });
   await ds.start();
   const addr = ds.server.address();
-  const p = typeof addr === "object" && addr ? addr.port : port;
-  console.log(`ProofRunner dev server on http://127.0.0.1:${p} (root: ${root})`);
+  const p = typeof addr === "object" && addr ? addr.port : opts.port;
+  console.log(`ProofRunner dev server on http://${opts.host}:${p} (root: ${opts.root}, file: ${opts.file})`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

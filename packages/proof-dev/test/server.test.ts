@@ -72,3 +72,31 @@ describe("browser UI", () => {
     await rm(dir, { recursive: true, force: true });
   });
 });
+
+describe("dev server CLI args", () => {
+  it("parses --file, --root, --port, --host and --help", async () => {
+    const { parseDevArgs } = await import("../src/server.js");
+    const opts = parseDevArgs(["examples/sample", "--file=custom.js", "--port=8080", "--host=0.0.0.0"]);
+    expect(opts.root).toBe("examples/sample");
+    expect(opts.file).toBe("custom.js");
+    expect(opts.port).toBe(8080);
+    expect(opts.host).toBe("0.0.0.0");
+    expect(parseDevArgs(["--help"]).help).toBe(true);
+    expect(parseDevArgs([]).file).toBe("gauntlet.js");
+    expect(() => parseDevArgs(["--port=abc"])).toThrow(/invalid port/);
+  });
+
+  it("serves a custom gauntlet file via --file", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "proof-dev-file-"));
+    await writeFile(join(dir, "custom.js"), GAUNTLET);
+    const ds = createDevServer({ root: dir, file: "custom.js", port: 0 });
+    await ds.start();
+    await new Promise((r) => setTimeout(r, 300));
+    const addr = ds.server.address();
+    const port = typeof addr === "object" && addr ? addr.port : 0;
+    const report = await fetch(`http://127.0.0.1:${port}/report`).then((r) => r.json());
+    expect(report.status).toBe("passed");
+    await ds.stop();
+    await rm(dir, { recursive: true, force: true });
+  });
+});

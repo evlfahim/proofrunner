@@ -16,7 +16,7 @@ Requires Node.js 22+ (uses `--experimental-strip-types` for the dev server). The
 npm run dev -- examples/sample
 ```
 
-This starts the dev server on `http://127.0.0.1:5173` (override with `--port=<n>`). It serves:
+This starts the dev server on `http://127.0.0.1:5173`. Options (same flags as the CLI): `--file=<name>` (gauntlet file, default `gauntlet.js`), `--root=<dir>` (default: cwd), `--port=<n>` (default 5173), `--host=<host>` (default 127.0.0.1), `-h/--help`. It serves:
 
 - `GET /` — proof-map UI (SVG DAG of unlocked/locked paths + artifact viewer)
 - `GET /report` — latest `RunReport` as JSON
