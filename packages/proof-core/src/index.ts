@@ -23,6 +23,18 @@ export function createProofNode(
 }
 
 export {
+  assert,
+  captureConsole,
+  captureDomSnapshot,
+  recordScreenshot,
+  recordTrace,
+  testWithCapture,
+  type AssertionEntry,
+  type ConsoleEntry,
+  type DomSnapshot,
+} from "./capture";
+
+export {
   run,
   topologicalOrder,
   type ArtifactRecord,
