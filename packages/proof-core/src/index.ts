@@ -21,3 +21,15 @@ export function createProofNode(
 ): ProofNode {
   return { id, title, prerequisites, artifacts };
 }
+
+export {
+  run,
+  topologicalOrder,
+  type ArtifactRecord,
+  type NodeStatus,
+  type NodeResult,
+  type RunReport,
+  type RunOptions,
+  type TestContext,
+  type TestFn,
+} from "./runner";
