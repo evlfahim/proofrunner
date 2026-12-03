@@ -95,3 +95,15 @@ describe("html report export", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 });
+
+describe("missing gauntlet file", () => {
+  it("exits 1 with friendly error", async () => {
+    const { mkdtempSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = mkdtempSync(join(tmpdir(), "proof-cli-missing-"));
+    const code = await main(["run", dir]);
+    expect(code).toBe(1);
+    rmSync(dir, { recursive: true, force: true });
+  });
+});
