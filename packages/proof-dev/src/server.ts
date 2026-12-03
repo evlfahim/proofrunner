@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { watch, type FSWatcher } from "node:fs";
 import { join } from "node:path";
 import { runGauntlet } from "./gauntlet.ts";
+import { PAGE } from "./ui.ts";
 import type { RunReport } from "proof-core";
 
 export interface DevServerOptions {
@@ -12,42 +13,6 @@ export interface DevServerOptions {
   debounceMs?: number;
   onReport?: (report: RunReport) => void;
 }
-
-const PAGE = `<!doctype html>
-<html><head><meta charset="utf-8"><title>ProofRunner</title>
-<style>
-body{font-family:system-ui;max-width:900px;margin:2rem auto;padding:0 1rem;background:#0f1115;color:#e6e6e6}
-h1{font-size:1.4rem} .pill{display:inline-block;padding:.1rem .5rem;border-radius:1rem;font-size:.75rem;margin-left:.5rem}
-.passed{background:#14532d;color:#bbf7d0}.failed{background:#7f1d1d;color:#fecaca}.locked{background:#3f3f46;color:#d4d4d8}
-.node{border:1px solid #26272e;border-radius:.5rem;padding:.75rem;margin:.5rem 0;background:#17181d}
-.node.locked{opacity:.55}.err{color:#fca5a5;font-size:.85rem;margin-top:.25rem}
-.meta{color:#9ca3af;font-size:.8rem}
-</style></head><body>
-<h1>ProofRunner <span id="status" class="pill"></span></h1>
-<div class="meta" id="meta"></div>
-<div id="nodes"></div>
-<script>
-const es = new EventSource('/events');
-es.onmessage = (e) => render(JSON.parse(e.data));
-es.onerror = () => { document.getElementById('meta').textContent = 'reconnecting…'; };
-function render(r){
-  const s = document.getElementById('status');
-  s.textContent = r.status; s.className = 'pill ' + r.status;
-  document.getElementById('meta').textContent =
-    r.graphName + ' — ' + r.summary.passed + '/' + r.summary.total + ' passed, ' +
-    r.summary.failed + ' failed, ' + r.summary.locked + ' locked — ' + r.finishedAt;
-  const box = document.getElementById('nodes'); box.innerHTML = '';
-  for (const n of r.results) {
-    const d = document.createElement('div');
-    d.className = 'node ' + n.status;
-    d.innerHTML = '<strong>' + n.title + '</strong><span class="pill ' + n.status + '">' + n.status + '</span>' +
-      '<div class="meta">' + n.id + ' · ' + n.durationMs + 'ms · ' + n.artifacts.length + ' artifacts</div>' +
-      (n.error ? '<div class="err">' + n.error + '</div>' : '') +
-      (n.lockedReason ? '<div class="err">' + n.lockedReason + '</div>' : '');
-    box.appendChild(d);
-  }
-}
-</script></body></html>`;
 
 export function createDevServer(opts: DevServerOptions) {
   const file = opts.file ?? "gauntlet.js";

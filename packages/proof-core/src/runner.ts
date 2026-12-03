@@ -12,6 +12,7 @@ export type NodeStatus = "passed" | "failed" | "locked";
 export interface NodeResult {
   id: string;
   title: string;
+  prerequisites: string[];
   status: NodeStatus;
   error?: string;
   durationMs: number;
@@ -94,7 +95,7 @@ export async function run(graph: ProofGraph, options: RunOptions): Promise<RunRe
     const failedPrereq = prereqResults.find((r) => !r || r.status !== "passed");
     if (failedPrereq) {
       results.set(id, {
-        id, title: node.title, status: "locked", durationMs: 0, artifacts: [],
+        id, title: node.title, prerequisites: [...node.prerequisites], status: "locked", durationMs: 0, artifacts: [],
         lockedReason: failedPrereq.status === "failed"
           ? `prerequisite "${failedPrereq.id}" failed`
           : `prerequisite "${failedPrereq.id}" locked`,
@@ -104,7 +105,7 @@ export async function run(graph: ProofGraph, options: RunOptions): Promise<RunRe
     const test = options.tests[id];
     if (!test) {
       results.set(id, {
-        id, title: node.title, status: "failed", durationMs: 0, artifacts: [],
+        id, title: node.title, prerequisites: [...node.prerequisites], status: "failed", durationMs: 0, artifacts: [],
         error: `no test registered for node "${id}"`,
       });
       continue;
@@ -122,15 +123,15 @@ export async function run(graph: ProofGraph, options: RunOptions): Promise<RunRe
       const missing = node.artifacts.filter((t) => !artifacts.some((a) => a.type === t));
       if (missing.length > 0) {
         results.set(id, {
-          id, title: node.title, status: "failed", durationMs: now() - t0, artifacts,
+          id, title: node.title, prerequisites: [...node.prerequisites], status: "failed", durationMs: now() - t0, artifacts,
           error: `missing required artifacts: ${missing.join(", ")}`,
         });
       } else {
-        results.set(id, { id, title: node.title, status: "passed", durationMs: now() - t0, artifacts });
+        results.set(id, { id, title: node.title, prerequisites: [...node.prerequisites], status: "passed", durationMs: now() - t0, artifacts });
       }
     } catch (err) {
       results.set(id, {
-        id, title: node.title, status: "failed", durationMs: now() - t0, artifacts,
+        id, title: node.title, prerequisites: [...node.prerequisites], status: "failed", durationMs: now() - t0, artifacts,
         error: err instanceof Error ? err.message : String(err),
       });
     }

@@ -51,3 +51,24 @@ describe("dev server", () => {
     await ds.stop();
   });
 });
+
+describe("browser UI", () => {
+  it("serves proof-map and artifact viewer markup", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "proof-ui-"));
+    await writeFile(join(dir, "gauntlet.js"), GAUNTLET);
+    const ds = createDevServer({ root: dir, port: 0 });
+    await ds.start();
+    await new Promise((r) => setTimeout(r, 300));
+    const addr = ds.server.address();
+    const port = typeof addr === "object" && addr ? addr.port : 0;
+    const html = await fetch(`http://127.0.0.1:${port}/`).then((r) => r.text());
+    expect(html).toContain("proof map");
+    expect(html).toContain("Artifacts");
+    expect(html).toContain("<svg");
+    const report = await fetch(`http://127.0.0.1:${port}/report`).then((r) => r.json());
+    expect(report.results[0].prerequisites).toEqual([]);
+    expect(report.results[1].prerequisites).toEqual(["a"]);
+    await ds.stop();
+    await rm(dir, { recursive: true, force: true });
+  });
+});

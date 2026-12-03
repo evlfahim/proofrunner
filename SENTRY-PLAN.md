@@ -32,7 +32,7 @@ Core runner is a standalone TypeScript package (proof-core) with a stable run() 
 - [x] 4. Add artifact capture: record assertion logs, DOM snapshots, and console traces per passing test
 - [x] 5. Build the local dev server with live reload that re-runs proofs on file change
 - [x] 6. Add CLI entry point (proof-runner run) with console and JSON reporters
-- [ ] 7. Build the browser UI: proof-map view showing unlocked/locked paths and artifact viewer
+- [x] 7. Build the browser UI: proof-map view showing unlocked/locked paths and artifact viewer
 - [ ] 8. Add HTML report export of the full proof gauntlet
 - [ ] 9. Write integration test: run a sample gauntlet end-to-end and assert artifact gating
 - [ ] 10. Document the plugin API (proof-core run() and artifact stream) in the README

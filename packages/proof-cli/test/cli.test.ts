@@ -27,9 +27,9 @@ describe("reporters", () => {
   const report: RunReport = {
     graphName: "g", startedAt: "", finishedAt: "", status: "failed",
     results: [
-      { id: "a", title: "A", status: "passed", durationMs: 1, artifacts: [] },
-      { id: "b", title: "B", status: "failed", durationMs: 2, artifacts: [], error: "boom" },
-      { id: "c", title: "C", status: "locked", durationMs: 0, artifacts: [], lockedReason: "prereq failed" },
+      { id: "a", title: "A", prerequisites: [], status: "passed", durationMs: 1, artifacts: [] },
+      { id: "b", title: "B", prerequisites: ["a"], status: "failed", durationMs: 2, artifacts: [], error: "boom" },
+      { id: "c", title: "C", prerequisites: ["b"], status: "locked", durationMs: 0, artifacts: [], lockedReason: "prereq failed" },
     ],
     summary: { total: 3, passed: 1, failed: 1, locked: 1 }, errors: [],
   };
