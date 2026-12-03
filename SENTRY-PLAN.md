@@ -27,7 +27,7 @@ Core runner is a standalone TypeScript package (proof-core) with a stable run() 
 
 ## Steps
 - [x] 1. Scaffold npm project with TypeScript, vitest, and a proof-core package; run tests to confirm green
-- [ ] 2. Define the proof graph schema (nodes, prerequisites, artifact types) and validate it with a unit test
+- [x] 2. Define the proof graph schema (nodes, prerequisites, artifact types) and validate it with a unit test
 - [ ] 3. Implement the proof runner: execute tests in order, gate nodes on prerequisite artifacts, emit a run report
 - [ ] 4. Add artifact capture: record assertion logs, DOM snapshots, and console traces per passing test
 - [ ] 5. Build the local dev server with live reload that re-runs proofs on file change

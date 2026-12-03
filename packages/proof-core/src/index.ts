@@ -1,11 +1,23 @@
 export const PROOF_CORE_VERSION = "0.1.0";
 
-export interface ProofNode {
-  id: string;
-  title: string;
-  prerequisites: string[];
-}
+export {
+  ARTIFACT_TYPES,
+  isArtifactType,
+  validateProofGraph,
+  createProofGraph,
+  type ArtifactType,
+  type ProofNode,
+  type ProofGraph,
+  type ValidationResult,
+} from "./schema";
 
-export function createProofNode(id: string, title: string, prerequisites: string[] = []): ProofNode {
-  return { id, title, prerequisites };
+import type { ArtifactType, ProofNode } from "./schema";
+
+export function createProofNode(
+  id: string,
+  title: string,
+  prerequisites: string[] = [],
+  artifacts: ArtifactType[] = []
+): ProofNode {
+  return { id, title, prerequisites, artifacts };
 }
