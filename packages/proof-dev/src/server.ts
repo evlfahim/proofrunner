@@ -3,6 +3,7 @@ import { watch, type FSWatcher } from "node:fs";
 import { join } from "node:path";
 import { runGauntlet } from "./gauntlet.ts";
 import { PAGE } from "./ui.ts";
+import { renderHtmlReport } from "./report.ts";
 import type { RunReport } from "proof-core";
 
 export interface DevServerOptions {
@@ -53,6 +54,11 @@ export function createDevServer(opts: DevServerOptions) {
     if (url.pathname === "/" || url.pathname === "/index.html") {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       res.end(PAGE);
+      return;
+    }
+    if (url.pathname === "/report.html") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end(lastReport ? renderHtmlReport(lastReport) : "<html><body>pending</body></html>");
       return;
     }
     if (url.pathname === "/report") {

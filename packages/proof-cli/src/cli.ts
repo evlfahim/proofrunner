@@ -1,10 +1,12 @@
-import { runGauntlet } from "proof-dev";
+import { writeFile } from "node:fs/promises";
+import { runGauntlet, renderHtmlReport } from "proof-dev";
 import { render, type Reporter } from "./reporters.ts";
 
 export interface CliOptions {
   root: string;
   file: string;
   reporter: Reporter;
+  html?: string;
   help: boolean;
 }
 
@@ -20,6 +22,7 @@ export function parseArgs(argv: string[]): CliOptions {
       opts.reporter = r;
     } else if (a.startsWith("--file=")) opts.file = a.split("=")[1];
     else if (a.startsWith("--root=")) opts.root = a.split("=")[1];
+    else if (a.startsWith("--html=")) opts.html = a.split("=")[1];
     else positional.push(a);
   }
   if (positional[0]) opts.root = positional[0];
@@ -36,6 +39,7 @@ Options:
   --reporter=<name>   console (default) or json
   --file=<name>       gauntlet file (default: gauntlet.js)
   --root=<dir>        gauntlet directory (default: cwd)
+  --html=<file>       write a self-contained HTML report to <file>
   -h, --help          show help
 
 Exit code: 0 if all nodes pass (or none fail), 1 otherwise.`;
@@ -52,6 +56,10 @@ export async function main(argv: string[]): Promise<number> {
   if (opts.help) { console.log(USAGE); return 0; }
   try {
     const report = await runGauntlet(opts.root, opts.file);
+    if (opts.html) {
+      await writeFile(opts.html, renderHtmlReport(report), "utf-8");
+      console.log(`HTML report written to ${opts.html}`);
+    }
     console.log(render(report, opts.reporter));
     return report.status === "passed" ? 0 : 1;
   } catch (err) {

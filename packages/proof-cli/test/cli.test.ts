@@ -72,3 +72,26 @@ describe("main", () => {
     expect(await main(["--help"])).toBe(0);
   });
 });
+
+describe("html report export", () => {
+  it("writes an HTML report via --html", async () => {
+    const { mkdtempSync, writeFileSync, readFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = mkdtempSync(join(tmpdir(), "proof-cli-html-"));
+    writeFileSync(join(dir, "gauntlet.js"), `
+      import { createProofGraph, createProofNode } from "proof-core";
+      export default {
+        graph: createProofGraph("g", [createProofNode("a", "A", [], [])]),
+        tests: { a: () => {} },
+      };
+    `);
+    const out = join(dir, "report.html");
+    const code = await main(["run", dir, "--html=" + out]);
+    expect(code).toBe(0);
+    const html = readFileSync(out, "utf-8");
+    expect(html).toContain("<!doctype html>");
+    expect(html).toContain("ProofRunner");
+    rmSync(dir, { recursive: true, force: true });
+  });
+});
